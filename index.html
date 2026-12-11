@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Achievement Center</title>
+<meta name="description" content="Track real-life goals as video game achievements.">
+<meta name="theme-color" content="#03060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Achievements">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="assets/icon.svg" alt="" width="32" height="32"><span>Achievement Center</span></div>
+  <div class="topbtns">
+    <button class="ghost" id="installBtn" hidden>Install</button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="profile" id="profile">
+    <button class="ring" id="ringBtn" aria-label="Show level ladder"><div><b id="pLevel">1</b><small>level</small></div></button>
+    <div class="pinfo">
+      <h1 id="pTitle">Level 1</h1>
+      <div class="pbar"><i id="pBar"></i></div>
+      <p class="muted" id="pNext">200 points to level 2</p>
+    </div>
+    <div class="pstats">
+      <div><b id="sPts">0</b><span>points</span></div>
+      <div><b id="sCnt">0 / 0</b><span>unlocked</span></div>
+      <div><b id="sPct">0%</b><span>complete</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="seg" id="fState" role="tablist">
+      <button data-v="all" class="on">All</button><button data-v="locked">Locked</button><button data-v="unlocked">Unlocked</button>
+    </div>
+    <div class="seg" id="fTier">
+      <button data-v="any" class="on">Any tier</button><button data-v="silver">Silver</button><button data-v="gold">Gold</button><button data-v="diamond">Diamond</button>
+    </div>
+    <input type="search" id="q" placeholder="Search" aria-label="Search achievements">
+    <select id="sort" aria-label="Sort">
+      <option value="new">Newest</option><option value="tier">Tier</option><option value="points">Points</option><option value="name">Name</option><option value="unlocked">Recently unlocked</option>
+    </select>
+    <button class="primary" id="newBtn">+ New achievement</button>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <section class="empty" id="empty" hidden>
+    <h2>Your trophy room is empty</h2>
+    <p class="muted">Create your first achievement, or start with a few examples you can edit or delete.</p>
+    <div class="row"><button class="primary" id="emptyNew">Create one</button><button class="ghost" id="emptySample">Add 6 examples</button></div>
+  </section>
+  <p class="foot muted">Icons by Lorc, Delapouite and contributors, <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, CC BY 3.0.</p>
+</main>
+
+<button class="fab primary" id="fab" aria-label="New achievement">+</button>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Create / edit -->
+<dialog id="editDlg" class="sheet">
+  <form method="dialog" id="editForm">
+    <div class="sheet-head"><h2 id="editTitle">New achievement</h2><button type="button" class="icon-btn close" data-close aria-label="Close">✕</button></div>
+    <div class="sheet-body">
+      <div class="preview" id="ePreview"></div>
+      <div class="field" id="presetField">
+        <label>Start from a preset</label>
+        <div class="chips scrollx" id="presets"></div>
+      </div>
+      <div class="field">
+        <label for="eName">Name</label>
+        <input id="eName" maxlength="60" required placeholder="e.g. First 5K" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="eDesc">Description <span class="muted">(optional)</span></label>
+        <textarea id="eDesc" maxlength="140" rows="2" placeholder="What counts? e.g. Run 5 kilometres without stopping."></textarea>
+      </div>
+      <div class="field">
+        <label>Tier</label>
+        <div class="seg tierseg" id="eTier"><button type="button" data-v="silver">Silver</button><button type="button" data-v="gold">Gold</button><button type="button" data-v="diamond">Diamond</button></div>
+      </div>
+      <div class="field">
+        <label for="ePts">Points <span class="muted" id="ePtsLim"></span></label>
+        <div class="slider"><input type="range" id="ePts"><output id="ePtsOut">30</output></div>
+      </div>
+      <div class="field">
+        <label>Icon</label>
+        <div class="iconbar">
+          <input type="search" id="iconQ" placeholder="Search 4,000+ icons" aria-label="Search icons">
+          <label class="ghost filebtn">Upload<input type="file" id="iconFile" accept="image/*" hidden></label>
+        </div>
+        <div class="icongrid" id="iconGrid"></div>
+        <p class="muted small" id="iconNote"></p>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="field">
+        <label>Cover</label>
+        <div class="covergrid" id="coverGrid"></div>
+      </div>
+      <div class="field">
+        <label class="toggle"><input type="checkbox" id="eCounter"> Track progress with a counter</label>
+        <div class="counterset" id="counterSet" hidden>
+          <div class="stepper"><button type="button" data-d="-1" aria-label="Less">−</button><input type="number" id="eTarget" min="2" max="100000" value="10" aria-label="Target"><button type="button" data-d="1" aria-label="More">+</button></div>
+          <input id="eUnit" maxlength="20" placeholder="unit, e.g. books" aria-label="Unit">
+        </div>
+        <p class="muted small" id="counterNote" hidden>Tap + on the card as you go. It unlocks by itself when it reaches the target.</p>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="danger ghost" id="eDelete" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-close>Cancel</button>
+      <button type="submit" class="primary" id="eSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Detail -->
+<dialog id="detailDlg" class="sheet detail">
+  <div class="dcover" id="dCover"><button type="button" class="icon-btn close" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-body" id="dBody"></div>
+  <div class="sheet-foot" id="dFoot"></div>
+</dialog>
+
+<!-- Settings -->
+<dialog id="setDlg" class="sheet">
+  <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn close" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-body">
+    <h3>Unlock sound</h3>
+    <div class="soundrow">
+      <div><b id="sndName">Built-in chime</b><p class="muted small" id="sndNote">Pick your own audio file to use it for every achievement.</p></div>
+      <div class="row">
+        <label class="primary filebtn">Choose file<input type="file" id="sndFile" accept="audio/*" hidden></label>
+        <button class="ghost" id="sndTest">Test</button>
+        <button class="ghost" id="sndClear" hidden>Use built-in</button>
+      </div>
+    </div>
+    <div class="field"><label for="vol">Volume</label><div class="slider"><input type="range" id="vol" min="0" max="100" value="90"><output id="volOut">90</output></div></div>
+
+    <h3>Levels and rank names</h3>
+    <p class="muted small">Levels never end. Name a rank on levels 1, 5, 10, 15…; the levels after it add a Roman numeral (Rookie, Rookie II…). Leave a name empty to show just the level number.</p>
+    <div class="scroll"><table class="ladder" id="ladder"><thead><tr><th>Level</th><th>Title</th><th class="n">Points</th><th class="n">To next</th></tr></thead><tbody></tbody></table></div>
+    <button class="ghost" id="moreLv">Show 10 more levels</button>
+
+    <h3>Backup</h3>
+    <p class="muted small">Everything is saved on this device. Export a backup file to keep it safe or move it to another device.</p>
+    <div class="row"><button class="ghost" id="exportBtn">Export backup</button><label class="ghost filebtn">Import backup<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
+    <p class="muted small" id="backupNote"></p>
+
+    <h3>Install</h3>
+    <p class="muted small" id="installHelp">On iPhone or iPad: open in Safari, tap Share, then Add to Home Screen. On Android and desktop Chrome or Edge: use the Install button at the top, or the browser menu.</p>
+
+    <h3>Danger zone</h3>
+    <button class="danger ghost" id="wipeBtn">Delete everything…</button>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg" class="sheet small-sheet">
+  <div class="sheet-body"><h3 id="cfTitle">Are you sure?</h3><p class="muted" id="cfText"></p></div>
+  <div class="sheet-foot"><span class="spacer"></span><button class="ghost" id="cfNo">Cancel</button><button class="danger" id="cfYes">Delete</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
